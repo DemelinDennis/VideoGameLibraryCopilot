@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Video Game Library - Scalar UI</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    input, textarea, select { display:block; margin:0.5rem 0 1rem 0; width:100%; max-width:600px; }
+    label { font-weight: bold; }
+    .container { max-width:700px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Video Game Library - Scalar UI</h1>
+    <p>This page can be used by UI tests to submit a POST to <code>/api/videogames</code>.</p>
+    <p>Open the Swagger UI: <a href="/swagger/index.html" target="_blank">Swagger UI</a></p>
+
+    <form id="gameForm">
+      <label>Title</label>
+      <input id="title" required />
+
+      <label>Description</label>
+      <textarea id="description"></textarea>
+
+      <label>Developer Name</label>
+      <input id="devName" />
+
+      <label>Publisher Name</label>
+      <input id="pubName" />
+
+      <label>Release Date</label>
+      <input id="releaseDate" type="date" />
+
+      <label>Platform</label>
+      <select id="platform">
+        <option>PC</option>
+        <option>PlayStation</option>
+        <option>Xbox</option>
+        <option>NintendoSwitch</option>
+        <option>Mobile</option>
+        <option>Stadia</option>
+        <option>Other</option>
+      </select>
+
+      <label>Genre</label>
+      <select id="genre">
+        <option>Action</option>
+        <option>Adventure</option>
+        <option>RolePlaying</option>
+        <option>Strategy</option>
+        <option>Simulation</option>
+        <option>Sports</option>
+        <option>Puzzle</option>
+        <option>Racing</option>
+        <option>Shooter</option>
+        <option>Indie</option>
+        <option>Other</option>
+      </select>
+
+      <label>Price</label>
+      <input id="price" type="number" step="0.01" />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <pre id="result"></pre>
+
+    <h2>Sample JSON for POST</h2>
+    <pre id="sample">{
+  "title": "New Sample Game",
+  "description": "Copy-paste this JSON into a POST to /api/videogames",
+  "developer": { "name": "Indie Devs", "country": "USA", "founded": "2018-04-01" },
+  "publisher": { "name": "Indie Pub", "country": "USA" },
+  "releaseDate": "2024-08-01",
+  "platform": "PC",
+  "genre": "Indie",
+  "price": 19.99,
+  "reviews": [ { "score": 8, "comment": "Fun!", "reviewer": "Tester" } ]
+}</pre>
+  </div>
+
+  <script>
+    const form = document.getElementById('gameForm');
+    const result = document.getElementById('result');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        developer: { name: document.getElementById('devName').value },
+        publisher: { name: document.getElementById('pubName').value },
+        releaseDate: document.getElementById('releaseDate').value || null,
+        platform: document.getElementById('platform').value,
+        genre: document.getElementById('genre').value,
+        price: parseFloat(document.getElementById('price').value) || null
+      };
+
+      try {
+        const res = await fetch('/api/videogames', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        result.textContent = `Status: ${res.status}\n\n` + JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = err.toString();
+      }
+    });
+  </script>
+</body>
+</html>"}
